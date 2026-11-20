@@ -1,0 +1,97 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class Warehouse {
+  +Id: UUID
+  +Code: string
+  +Name: string
+  +IsActive: boolean
+}
+class Category {
+  +Id: UUID
+  +Code: string
+  +Name: string
+  +ParentId: UUID?
+}
+class Product {
+  +Id: UUID
+  +Sku: string
+  +Name: string
+  +UnitCost: decimal
+  +MinimumStock: decimal
+}
+class User {
+  +Id: UUID
+  +Email: string
+  +PasswordHash: string
+  +Role: Role
+  +WarehouseId: UUID?
+}
+class Inventory {
+  +WarehouseId: UUID
+  +ProductId: UUID
+  +Quantity: decimal
+  +UpdatedAt: datetime
+}
+class Document {
+  +Id: UUID
+  +DocumentNumber: string
+  +Type: DocumentType
+  +Status: DocumentStatus
+  +Reason: string
+  +CreatedBy: UUID
+  +ReviewedBy: UUID?
+}
+class DocumentLine {
+  +Id: long
+  +ProductId: UUID
+  +Quantity: decimal
+  +UnitCost: decimal?
+}
+class StockMovement {
+  +Id: long
+  +QuantityDelta: decimal
+  +QuantityAfter: decimal
+  +CreatedAt: datetime
+}
+class ActivityLog {
+  +Id: long
+  +Action: string
+  +EntityType: string
+  +CreatedAt: datetime
+}
+enum Role {
+  Admin
+  WarehouseManager
+  WarehouseStaff
+  Accountant
+  Viewer
+}
+enum DocumentType {
+  Inbound
+  Outbound
+  Transfer
+  Stocktake
+}
+enum DocumentStatus {
+  Draft
+  PendingApproval
+  Approved
+  Rejected
+  Cancelled
+}
+
+Category "0..1" <-- "0..*" Category : parent
+Category "0..1" <-- "0..*" Product
+Warehouse "1" <-- "0..*" Inventory
+Product "1" <-- "0..*" Inventory
+Document "1" *-- "1..*" DocumentLine
+Product "1" <-- "0..*" DocumentLine
+Document "1" <-- "0..*" StockMovement
+Warehouse "1" <-- "0..*" StockMovement
+Product "1" <-- "0..*" StockMovement
+User "1" <-- "0..*" Document : creates / reviews
+User "1" <-- "0..*" ActivityLog
+Warehouse "0..1" <-- "0..*" User : assigned
+@enduml
